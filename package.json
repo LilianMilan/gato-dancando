@@ -1,0 +1,131 @@
+{
+  "name": "gato-dancando",
+  "displayName": "Gato Dançando",
+  "description": "Um gato aparece dançando para comemorar quando o seu build termina com sucesso.",
+  "version": "0.0.1",
+  "publisher": "gato-dancando",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/LilianMilan/gato-dancando.git"
+  },
+  "bugs": {
+    "url": "https://github.com/LilianMilan/gato-dancando/issues"
+  },
+  "homepage": "https://github.com/LilianMilan/gato-dancando#readme",
+  "keywords": [
+    "cat",
+    "gato",
+    "build",
+    "meme",
+    "fun",
+    "celebration"
+  ],
+  "icon": "media/icon.png",
+  "engines": {
+    "vscode": "^1.93.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "gatoDancando.dance",
+        "title": "Dançar agora",
+        "category": "Gato Dançando"
+      },
+      {
+        "command": "gatoDancando.toggle",
+        "title": "Ligar/Desligar",
+        "category": "Gato Dançando"
+      }
+    ],
+    "configuration": {
+      "title": "Gato Dançando",
+      "properties": {
+        "gatoDancando.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Liga ou desliga o gato dançante."
+        },
+        "gatoDancando.size": {
+          "type": "number",
+          "default": 300,
+          "minimum": 80,
+          "maximum": 600,
+          "description": "Altura do gato em pixels."
+        },
+        "gatoDancando.duration": {
+          "type": "number",
+          "default": 4000,
+          "minimum": 500,
+          "description": "Por quanto tempo (ms) o gato fica dançando antes de o painel fechar."
+        },
+        "gatoDancando.cooldown": {
+          "type": "number",
+          "default": 10000,
+          "minimum": 0,
+          "description": "Tempo mínimo (ms) entre duas aberturas do painel do gato."
+        },
+        "gatoDancando.buildPatterns": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "\\b(npm|yarn|pnpm|bun)\\s+run\\s+build\\b",
+            "\\b(yarn|pnpm)\\s+build\\b",
+            "(^|[\\s/\\\\;&|])tsc(\\s|$)",
+            "\\bvite\\s+build\\b",
+            "\\bnext\\s+build\\b",
+            "\\bdotnet\\s+build\\b",
+            "\\bcargo\\s+build\\b",
+            "\\bgo\\s+build\\b",
+            "\\bmvn\\b.*\\bpackage\\b",
+            "\\bgradlew?\\b.*\\bbuild\\b",
+            "(^|[\\s;&|])make(\\s|$)",
+            "\\b(dotnet|cargo|go)\\s+run\\b",
+            "\\b(python[0-9.]*|py)(\\.exe)?['\"]?\\s.*\\.py\\b",
+            "\\b(node|deno|bun|tsx|ts-node)(\\.exe)?['\"]?\\s.*\\.(m?js|cjs|ts)\\b",
+            "\\b(gcc|g\\+\\+|clang|clang\\+\\+|javac)(\\.exe)?\\s"
+          ],
+          "markdownDescription": "Expressões regulares (sem diferenciar maiúsculas/minúsculas) que identificam um comando ou task de build."
+        },
+        "gatoDancando.listenTerminal": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Observa comandos do terminal (requer `#terminal.integrated.shellIntegration.enabled#`)."
+        },
+        "gatoDancando.listenTasks": {
+          "type": "boolean",
+          "default": true,
+          "description": "Observa as tasks do VS Code (grupo Build ou nome que bate com os padrões)."
+        },
+        "gatoDancando.listenDebug": {
+          "type": "boolean",
+          "default": true,
+          "description": "Dança quando um programa rodado com F5/Run termina com código 0."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "build": "tsc -p ./",
+    "compile": "tsc -p ./",
+    "package": "vsce package",
+    "watch": "tsc -watch -p ./",
+    "icon": "python scripts/make-icon.py"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/vscode": "~1.93.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.6.0"
+  }
+}
