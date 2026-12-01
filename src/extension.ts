@@ -1,3 +1,4 @@
+import { spawn, type ChildProcess } from 'child_process';
 import * as vscode from 'vscode';
 
 const SECTION = 'gatoDancando';
@@ -14,6 +15,7 @@ type PlacementMode = 'belowText' | 'screenBottom';
 
 interface Settings {
   enabled: boolean;
+  sound: boolean;
   size: number;
   duration: number;
   cooldown: number;
@@ -27,6 +29,7 @@ function getSettings(): Settings {
   const c = vscode.workspace.getConfiguration(SECTION);
   return {
     enabled: c.get<boolean>('enabled', true),
+    sound: c.get<boolean>('sound', true),
     size: Math.min(600, Math.max(80, c.get<number>('size', 300))),
     duration: Math.max(500, c.get<number>('duration', 4000)),
     cooldown: Math.max(0, c.get<number>('cooldown', 10000)),
@@ -64,7 +67,60 @@ class PatternMatcher {
 }
 
 /**
- * Mostra o gato por cima do editor, no topo e no centro.
+ * Toca um WAV com o player nativo do sistema (decorações e webviews escondidos
+ * não tocam áudio). Se o player não existir, fica em silêncio.
+ */
+class SoundPlayer implements vscode.Disposable {
+  private proc: ChildProcess | undefined;
+
+  constructor(private readonly file: string) {}
+
+  play(): void {
+    this.stop();
+    const [cmd, ...args] = soundCommand(this.file);
+    try {
+      const p = spawn(cmd, args, { stdio: 'ignore', windowsHide: true });
+      p.on('error', () => undefined);
+      p.on('exit', () => {
+        if (this.proc === p) {
+          this.proc = undefined;
+        }
+      });
+      this.proc = p;
+    } catch {
+      // Sem player de áudio: o gato dança em silêncio.
+    }
+  }
+
+  stop(): void {
+    this.proc?.kill();
+    this.proc = undefined;
+  }
+
+  dispose(): void {
+    this.stop();
+  }
+}
+
+function soundCommand(file: string): string[] {
+  switch (process.platform) {
+    case 'win32':
+      return [
+        'powershell.exe',
+        '-NoProfile',
+        '-NonInteractive',
+        '-Command',
+        `(New-Object System.Media.SoundPlayer '${file.replace(/'/g, "''")}').PlaySync()`,
+      ];
+    case 'darwin':
+      return ['afplay', file];
+    default:
+      return ['sh', '-c', 'paplay "$0" 2>/dev/null || aplay -q "$0"', file];
+  }
+}
+
+/**
+ * Mostra o gato por cima do editor, embaixo e no centro.
  *
  * Usa uma decoração de texto cujo ::before recebe o WebP animado e é
  * posicionado em absoluto (truque de CSS via `textDecoration`). Se não houver
@@ -78,8 +134,10 @@ class CatDancer implements vscode.Disposable {
   private closeTimer: ReturnType<typeof setTimeout> | undefined;
   private lastShown = 0;
   private readonly scrollListener: vscode.Disposable;
+  private readonly sound: SoundPlayer;
 
   constructor(private readonly extensionUri: vscode.Uri) {
+    this.sound = new SoundPlayer(vscode.Uri.joinPath(extensionUri, 'media', 'gato-dancando.wav').fsPath);
     // Mantém o gato no topo da área visível se o usuário rolar o arquivo.
     this.scrollListener = vscode.window.onDidChangeTextEditorVisibleRanges((e) => {
       if (this.decoration && e.textEditor === this.editor) {
@@ -109,6 +167,9 @@ class CatDancer implements vscode.Disposable {
       this.showInEditor(editor);
     } else {
       this.showInPanel();
+    }
+    if (s.sound) {
+      this.sound.play();
     }
     this.scheduleHide(s.duration);
   }
@@ -229,6 +290,7 @@ class CatDancer implements vscode.Disposable {
     this.editor = undefined;
     this.panel?.dispose();
     this.panel = undefined;
+    this.sound.stop();
   }
 
   dispose(): void {

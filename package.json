@@ -2,7 +2,7 @@
   "name": "gato-dancando",
   "displayName": "Gato Dançando",
   "description": "Um gato aparece dançando para comemorar quando o seu build termina com sucesso.",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "publisher": "lilianmilan",
   "license": "MIT",
   "repository": {
@@ -52,6 +52,11 @@
           "type": "boolean",
           "default": true,
           "description": "Liga ou desliga o gato dançante."
+        },
+        "gatoDancando.sound": {
+          "type": "boolean",
+          "default": true,
+          "description": "Toca o som do gato quando ele aparece."
         },
         "gatoDancando.size": {
           "type": "number",

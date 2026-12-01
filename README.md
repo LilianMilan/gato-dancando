@@ -1,6 +1,6 @@
 # Gato Dançando 🐈💃
 
-Quando o seu build ou programa termina **com sucesso**, um gato aparece dançando no editor para comemorar. Depois de alguns segundos ele vai embora sozinho.
+Quando o seu build ou programa termina **com sucesso**, um gato aparece dançando (com som 🔊) no editor para comemorar. Depois de alguns segundos ele vai embora sozinho.
 
 ## Como usar
 
@@ -47,6 +47,7 @@ Na barra de status aparece um **🐈** (ou **🐈 off** quando desligado). Clica
 | Configuração | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `gatoDancando.enabled` | boolean | `true` | Liga/desliga a extensão. |
+| `gatoDancando.sound` | boolean | `true` | Toca o som do gato quando ele aparece. |
 | `gatoDancando.size` | number (px) | `300` | Altura do gato (80 a 600). |
 | `gatoDancando.duration` | number (ms) | `4000` | Quanto tempo o gato fica na tela. |
 | `gatoDancando.cooldown` | number (ms) | `10000` | Intervalo mínimo entre duas aparições. |
@@ -75,5 +76,7 @@ Ou abra a pasta no VS Code e aperte **F5** para testar numa janela separada.
 Arquivos de mídia:
 - `media/gato-dancando.webm`: vídeo original (VP9 com transparência).
 - `media/gato-dancando.webp`: versão animada usada pela extensão (360 px de altura; se mudar, atualize `CAT_IMAGE_HEIGHT` em `src/extension.ts`). Para regerar:
-  `ffmpeg -c:v libvpx-vp9 -i media/gato-dancando.webm -vf "fps=20,scale=-1:360:flags=lanczos,format=yuva420p" -c:v libwebp_anim -loop 0 -quality 75 media/gato-dancando.webp`
+  `ffmpeg -c:v libvpx-vp9 -i media/gato-dancando.webm -an -vf "crop=430:548:16:114,fps=20,scale=-2:360:flags=lanczos,format=yuva420p" -c:v libwebp_anim -loop 0 -quality 75 media/gato-dancando.webp`
+- `media/gato-dancando.wav`: som tocado pelo player nativo do sistema (PowerShell no Windows, `afplay` no Mac, `paplay`/`aplay` no Linux). Para regerar:
+  `ffmpeg -i media/gato-dancando.webm -vn -ac 1 -ar 44100 -c:a pcm_s16le media/gato-dancando.wav`
 - `media/icon.png`: ícone gerado com `npm run icon` (precisa de ffmpeg e Pillow).
